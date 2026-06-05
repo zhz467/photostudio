@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход - Фотостудия</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .test-users-info {
+            margin-top: 25px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            font-size: 14px;
+        }
+        .test-users-info h3 {
+            margin: 0 0 10px 0;
+            color: #333;
+            font-size: 16px;
+        }
+        .test-users-info table {
+            width: 100%;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+        .test-users-info td {
+            padding: 5px 8px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .test-users-info td:first-child {
+            font-weight: bold;
+            width: 100px;
+        }
+        .badge-admin {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .badge-user {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .hint {
+            font-size: 12px;
+            color: #666;
+            margin-top: -8px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>📸 Вход в систему</h1>
+            <form id="loginForm">
+                <input type="text" id="login" placeholder="Логин" required autocomplete="off">
+                <input type="password" id="password" placeholder="Пароль" required>
+                <button type="submit">Войти</button>
+            </form>
+            <p style="text-align: center; margin-top: 15px;">
+                Нет аккаунта? <a href="register.html">Зарегистрироваться</a>
+            </p>
+            <div id="message" class="message"></div>
+
+            <div class="test-users-info">
+                <h3>🔐 Тестовые учётные записи</h3>
+                <p style="margin: 0 0 8px 0; font-size: 12px; color: #666;">
+                    Для проверки работы системы можно использовать следующие данные:
+                </p>
+                <table>
+                    <tr>
+                        <td>👑 Администратор:</td>
+                        <td><strong>testadmin</strong></td>
+                        <td>пароль: <strong>qazqaz123</strong></td>
+                        <td><span class="badge-admin">(полный доступ)</span></td>
+                    </tr>
+                    <tr>
+                        <td>👤 Пользователь:</td>
+                        <td><strong>testuser</strong></td>
+                        <td>пароль: <strong>qazqaz123</strong></td>
+                        <td><span class="badge-user">(создание заявок)</span></td>
+                    </tr>
+                </table>
+                <small>⚠️ Все тестовые пользователи имеют одинаковый пароль: <strong>qazqaz123</strong></small>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const login = document.getElementById('login').value;
+            const password = document.getElementById('password').value;
+            
+            const response = await fetch('/api/login', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({login, password}),
+                credentials: 'include'
+            });
+            const result = await response.json();
+            
+            if (response.ok) {
+                if (result.role_id === 1) {
+                    window.location.href = 'admin.html';
+                } else {
+                    window.location.href = 'applications.html';
+                }
+            } else {
+                document.getElementById('message').innerHTML = '❌ ' + result.error;
+                document.getElementById('message').style.color = '#e74c3c';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация - Фотостудия</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .hint {
+            font-size: 12px;
+            color: #666;
+            margin-top: -8px;
+            margin-bottom: 10px;
+        }
+        .error-input {
+            border-color: #e74c3c !important;
+            background-color: #fff5f5 !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>📸 Регистрация в фотостудии</h1>
+            <form id="registerForm">
+                <input type="text" id="login" placeholder="Логин (мин. 6 символов, латиница и цифры)" required>
+                <input type="password" id="password" placeholder="Пароль (мин. 8 символов)" required>
+                <input type="text" id="full_name" placeholder="ФИО (только буквы, пробелы и дефисы)" required>
+                
+                <input type="tel" id="phone" placeholder="Телефон (только цифры, 10-11 цифр)" required>
+                <div class="hint">📱 Примеры: 9123456789, 89123456789, 1234567890</div>
+                
+                <input type="email" id="email" placeholder="Email" required>
+                <button type="submit">Зарегистрироваться</button>
+            </form>
+            <p>Уже есть аккаунт? <a href="login.html">Войти</a></p>
+            <div id="message" class="message"></div>
+        </div>
+    </div>
+    
+    <script>
+        // Функция валидации телефона (только цифры, 10 или 11 цифр)
+        function validatePhone(phone) {
+            // Удаляем все не-цифры для проверки
+            const digitsOnly = phone.replace(/\D/g, '');
+            // Проверяем, что длина 10 или 11 цифр
+            return digitsOnly.length === 10 || digitsOnly.length === 11;
+        }
+        
+        // Функция очистки телефона (оставляем только цифры)
+        function cleanPhone(phone) {
+            return phone.replace(/\D/g, '');
+        }
+        
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            let login = document.getElementById('login').value;
+            let password = document.getElementById('password').value;
+            let full_name = document.getElementById('full_name').value;
+            let phoneRaw = document.getElementById('phone').value;
+            let email = document.getElementById('email').value;
+            
+            // Очищаем телефон от всех не-цифр
+            let phone = cleanPhone(phoneRaw);
+            
+            // Валидация телефона
+            if (!validatePhone(phone)) {
+                document.getElementById('message').innerHTML = '❌ Телефон должен содержать 10 или 11 цифр (только цифры, без скобок и тире)';
+                document.getElementById('message').style.color = '#e74c3c';
+                document.getElementById('phone').classList.add('error-input');
+                setTimeout(() => document.getElementById('phone').classList.remove('error-input'), 3000);
+                return;
+            }
+            
+            // Остальная валидация
+            if (login.length < 6 || !/^[A-Za-z0-9]+$/.test(login)) {
+                document.getElementById('message').innerHTML = '❌ Логин должен содержать минимум 6 символов (только латиница и цифры)';
+                return;
+            }
+            
+            if (password.length < 8) {
+                document.getElementById('message').innerHTML = '❌ Пароль должен быть не менее 8 символов';
+                return;
+            }
+            
+            if (full_name.length < 2) {
+                document.getElementById('message').innerHTML = '❌ Введите корректное ФИО';
+                return;
+            }
+            
+            if (!email.includes('@') || !email.includes('.')) {
+                document.getElementById('message').innerHTML = '❌ Введите корректный email';
+                return;
+            }
+            
+            const data = {
+                login: login,
+                password: password,
+                full_name: full_name,
+                phone: phone,  // Отправляем очищенный телефон (только цифры)
+                email: email
+            };
+            
+            const response = await fetch('/api/register', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            const result = await response.json();
+            
+            if (response.ok) {
+                document.getElementById('message').innerHTML = '✅ Регистрация успешна! Перенаправление...';
+                document.getElementById('message').style.color = '#27ae60';
+                setTimeout(() => window.location.href = 'login.html', 2000);
+            } else {
+                document.getElementById('message').innerHTML = '❌ ' + result.error;
+                document.getElementById('message').style.color = '#e74c3c';
+            }
+        });
+        
+        // Автоматическая очистка телефона при вводе (удаляем всё, кроме цифр)
+        document.getElementById('phone').addEventListener('input', function(e) {
+            this.value = this.value.replace(/\D/g, '');
+        });
+    </script>
+</body>
+</html>

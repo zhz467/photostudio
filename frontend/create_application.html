@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Новая заявка</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>📸 Новая заявка на фотосессию</h1>
+            <form id="applicationForm">
+                <label>Тип съёмки:</label>
+                <select id="package_type" required>
+                    <option value="portrait">Портретная</option>
+                    <option value="wedding">Свадебная</option>
+                    <option value="family">Семейная</option>
+                    <option value="reportage">Репортажная</option>
+                </select>
+                
+                <label>Длительность (часы, 1-8):</label>
+                <input type="number" id="duration_hours" min="1" max="8" value="2" required>
+                
+                <label>Дата съёмки:</label>
+                <input type="date" id="start_date" required>
+                
+                <label>Способ оплаты:</label>
+                <select id="payment_method_id" required>
+                    <option value="1">Наличные</option>
+                    <option value="2">Банковская карта</option>
+                    <option value="3">Онлайн перевод</option>
+                </select>
+                
+                <button type="submit">Отправить заявку</button>
+            </form>
+            <a href="applications.html" class="button secondary">← Назад к моим заявкам</a>
+            <div id="message" class="message"></div>
+        </div>
+    </div>
+    
+    <script>
+        // Устанавливаем минимальную дату - сегодня
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('start_date').min = today;
+        
+        document.getElementById('applicationForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                package_type: document.getElementById('package_type').value,
+                duration_hours: parseInt(document.getElementById('duration_hours').value),
+                start_date: document.getElementById('start_date').value,
+                payment_method_id: parseInt(document.getElementById('payment_method_id').value)
+            };
+            
+            const response = await fetch('/api/applications', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data),
+                credentials: 'include'
+            });
+            const result = await response.json();
+            
+            if (response.ok) {
+                document.getElementById('message').innerHTML = '✅ Заявка создана! Перенаправление...';
+                setTimeout(() => window.location.href = 'applications.html', 1500);
+            } else {
+                document.getElementById('message').innerHTML = '❌ ' + result.error;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Админ-панель</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>👑 Админ-панель фотостудии</h1>
+            <button id="logoutBtn" class="button danger">Выйти</button>
+            <div id="applicationsList"></div>
+        </div>
+    </div>
+    
+    <script>
+        async function loadApplications() {
+            const response = await fetch('/api/admin/applications', {credentials: 'include'});
+            const data = await response.json();
+            const container = document.getElementById('applicationsList');
+            
+            if (data.applications && data.applications.length > 0) {
+                container.innerHTML = `
+                    <table>
+                        <tr>
+                            <th>ID</th>
+                            <th>Пользователь</th>
+                            <th>Тип съёмки</th>
+                            <th>Часы</th>
+                            <th>Дата</th>
+                            <th>Статус</th>
+                            <th>Действие</th>
+                        </tr>
+                        ${data.applications.map(app => `
+                            <tr>
+                                <td>${app.id}</td>
+                                <td>${app.user_login}<br><small>${app.full_name}</small></td>
+                                <td>${getPackageName(app.package_type)}</td>
+                                <td>${app.duration_hours}</td>
+                                <td>${app.start_date}</td>
+                                <td class="status-${app.status}">${app.status}</td>
+                                <td>
+                                    <select onchange="updateStatus(${app.id}, this.value)">
+                                        <option value="1" ${app.status === 'Новая' ? 'selected' : ''}>Новая</option>
+                                        <option value="2" ${app.status === 'Подтверждена' ? 'selected' : ''}>Подтверждена</option>
+                                        <option value="3" ${app.status === 'Выполнена' ? 'selected' : ''}>Выполнена</option>
+                                        <option value="4" ${app.status === 'Отменена' ? 'selected' : ''}>Отменена</option>
+                                    </select>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </table>
+                `;
+            } else {
+                container.innerHTML = '<p>Нет заявок</p>';
+            }
+        }
+        
+        function getPackageName(type) {
+            const names = {
+                portrait: 'Портрет',
+                wedding: 'Свадьба',
+                family: 'Семейная',
+                reportage: 'Репортаж'
+            };
+            return names[type] || type;
+        }
+        
+        async function updateStatus(applicationId, statusId) {
+            const response = await fetch(`/api/admin/applications/${applicationId}/status`, {
+                method: 'PATCH',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({status_id: parseInt(statusId)}),
+                credentials: 'include'
+            });
+            if (response.ok) {
+                loadApplications();
+            } else {
+                const error = await response.json();
+                alert('Ошибка: ' + error.error);
+            }
+        }
+        
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            await fetch('/api/logout', {method: 'POST', credentials: 'include'});
+            window.location.href = 'login.html';
+        });
+        
+        loadApplications();
+    </script>
+</body>
+</html>

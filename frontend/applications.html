@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Мои заявки</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>📋 Мои заявки на фотосессию</h1>
+            <div class="nav">
+                <a href="create_application.html" class="button">➕ Новая заявка</a>
+                <button id="logoutBtn" class="button danger">Выйти</button>
+            </div>
+            <div id="applicationsList"></div>
+        </div>
+    </div>
+    
+    <script>
+        async function loadApplications() {
+            const response = await fetch('/api/applications/my', {credentials: 'include'});
+            const data = await response.json();
+            const container = document.getElementById('applicationsList');
+            
+            if (data.applications && data.applications.length > 0) {
+                container.innerHTML = `
+                    <table>
+                        <tr>
+                            <th>ID</th>
+                            <th>Тип съёмки</th>
+                            <th>Часы</th>
+                            <th>Дата</th>
+                            <th>Оплата</th>
+                            <th>Статус</th>
+                        </tr>
+                        ${data.applications.map(app => `
+                            <tr>
+                                <td>${app.id}</td>
+                                <td>${getPackageName(app.package_type)}</td>
+                                <td>${app.duration_hours}</td>
+                                <td>${app.start_date}</td>
+                                <td>${app.payment_method}</td>
+                                <td class="status-${app.status}">${app.status}</td>
+                            </tr>
+                        `).join('')}
+                    </table>
+                `;
+            } else {
+                container.innerHTML = '<p>У вас пока нет заявок. <a href="create_application.html">Создать заявку</a></p>';
+            }
+        }
+        
+        function getPackageName(type) {
+            const names = {
+                portrait: 'Портрет',
+                wedding: 'Свадьба',
+                family: 'Семейная',
+                reportage: 'Репортаж'
+            };
+            return names[type] || type;
+        }
+        
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            await fetch('/api/logout', {method: 'POST', credentials: 'include'});
+            window.location.href = 'login.html';
+        });
+        
+        loadApplications();
+    </script>
+</body>
+</html>
